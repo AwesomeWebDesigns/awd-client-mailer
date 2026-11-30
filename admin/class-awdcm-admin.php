@@ -338,6 +338,9 @@ class AWDCM_Admin {
 			self::notice( 'Select at least one contact first.', 'warning' );
 		} else {
 			switch ( $action ) {
+				case 'send_email':
+					self::redirect( 'awdcm-compose', array( 'to' => implode( ',', $ids ) ) );
+					break;
 				case 'add_tag':
 				case 'remove_tag':
 					if ( ! $tag ) {
@@ -424,12 +427,12 @@ class AWDCM_Admin {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- tmp path checked with is_uploaded_file.
 		$file = isset( $_FILES['csv'] ) ? $_FILES['csv'] : null;
 		if ( ! $file || UPLOAD_ERR_OK !== (int) $file['error'] || ! is_uploaded_file( $file['tmp_name'] ) ) {
-			self::notice( 'Please choose a CSV file to upload.', 'error' );
+			self::notice( 'Please choose a file to upload.', 'error' );
 			self::redirect( 'awdcm-contacts', array( 'tab' => 'import' ) );
 		}
 		$ext = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
-		if ( ! in_array( $ext, array( 'csv', 'txt' ), true ) ) {
-			self::notice( 'The file must be a .csv file. In Excel or Google Sheets, use "Save as" or "Download" and choose CSV.', 'error' );
+		if ( ! in_array( $ext, array( 'csv', 'txt', 'xlsx' ), true ) ) {
+			self::notice( 'The file must be an Excel (.xlsx) or CSV (.csv) file. In Google Sheets, use File > Download and choose either one.', 'error' );
 			self::redirect( 'awdcm-contacts', array( 'tab' => 'import' ) );
 		}
 
@@ -440,39 +443,28 @@ class AWDCM_Admin {
 			$bulk_tags[] = AWDCM_Contacts::create_tag( $name );
 		}
 
-		$fh    = fopen( $file['tmp_name'], 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		$first = (string) fgets( $fh );
-		$first = preg_replace( '/^\xEF\xBB\xBF/', '', $first );
-		$delim = ',';
-		foreach ( array( ';', "\t" ) as $d ) {
-			if ( substr_count( $first, $d ) > substr_count( $first, $delim ) ) {
-				$delim = $d;
-			}
+		$read = 'xlsx' === $ext ? self::read_xlsx( $file['tmp_name'] ) : self::read_csv( $file['tmp_name'] );
+		if ( is_wp_error( $read ) ) {
+			self::notice( esc_html( $read->get_error_message() ), 'error' );
+			self::redirect( 'awdcm-contacts', array( 'tab' => 'import' ) );
 		}
-		$header = str_getcsv( trim( $first ), $delim );
-		$map    = self::map_headers( $header );
-		$rows   = array();
+		list( $header, $rows, $delim ) = $read;
+		$map                           = self::map_headers( $header );
 
 		if ( ! isset( $map['email'] ) ) {
 			if ( isset( $header[0] ) && is_email( trim( $header[0] ) ) ) {
 				// No header row: assume email, first name, last name.
-				$map    = array(
+				$map = array(
 					'email'      => 0,
 					'first_name' => 1,
 					'last_name'  => 2,
 				);
-				$rows[] = $header;
+				array_unshift( $rows, $header );
 			} else {
-				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-				self::notice( 'We could not find an "email" column. Make sure the first row has column names, for example: email, first_name, last_name.', 'error' );
+				self::notice( 'We could not find an "email" column. Make sure the first row has column names, for example: email, first_name, last_name. The easiest way is to start from the template on this page.', 'error' );
 				self::redirect( 'awdcm-contacts', array( 'tab' => 'import' ) );
 			}
 		}
-
-		while ( ( $r = fgetcsv( $fh, 0, $delim ) ) !== false ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition
-			$rows[] = $r;
-		}
-		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 
 		$tag_sep = ';' === $delim ? '/[|,]/' : '/[|;]/';
 		$counts  = array(
@@ -499,7 +491,7 @@ class AWDCM_Admin {
 			$data = array();
 			foreach ( array( 'first_name', 'last_name', 'consent_date', 'last_transaction', 'notes' ) as $f ) {
 				if ( '' !== $val( $f ) ) {
-					$data[ $f ] = $val( $f );
+					$data[ $f ] = in_array( $f, array( 'consent_date', 'last_transaction' ), true ) ? AWDCM_Xlsx::maybe_date( $val( $f ) ) : $val( $f );
 				}
 			}
 			$consent = strtolower( $val( 'consent_type' ) );
@@ -558,6 +550,45 @@ class AWDCM_Admin {
 		self::redirect( 'awdcm-contacts' );
 	}
 
+	/** @return array|WP_Error [ header, rows, delimiter ] */
+	private static function read_csv( $path ) {
+		$fh = fopen( $path, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $fh ) {
+			return new WP_Error( 'read', 'The file could not be read.' );
+		}
+		$first = preg_replace( '/^\xEF\xBB\xBF/', '', (string) fgets( $fh ) );
+		$delim = ',';
+		foreach ( array( ';', "\t" ) as $d ) {
+			if ( substr_count( $first, $d ) > substr_count( $first, $delim ) ) {
+				$delim = $d;
+			}
+		}
+		$header = str_getcsv( trim( $first ), $delim );
+		$rows   = array();
+		while ( ( $r = fgetcsv( $fh, 0, $delim ) ) !== false ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition
+			$rows[] = $r;
+		}
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return array( $header, $rows, $delim );
+	}
+
+	/** @return array|WP_Error [ header, rows, delimiter ] */
+	private static function read_xlsx( $path ) {
+		$all = AWDCM_Xlsx::read( $path );
+		if ( is_wp_error( $all ) ) {
+			return $all;
+		}
+		// Skip blank rows above the header.
+		while ( $all && '' === implode( '', array_map( 'trim', (array) reset( $all ) ) ) ) {
+			array_shift( $all );
+		}
+		if ( ! $all ) {
+			return new WP_Error( 'empty', 'The first sheet of this file is empty. Put your contacts on the first sheet.' );
+		}
+		$header = array_shift( $all );
+		return array( $header, $all, ',' );
+	}
+
 	/** Spreadsheet apps treat cells starting with these characters as formulas. */
 	private static function csv_safe( $value ) {
 		$value = (string) $value;
@@ -601,10 +632,11 @@ class AWDCM_Admin {
 		$id   = absint( self::post( 'campaign' ) );
 		$mode = sanitize_key( self::post( 'recipients_mode' ) );
 		$data = array(
-			'subject' => self::post( 'subject' ),
-			'body'    => self::post( 'body' ),
-			'style'   => sanitize_key( self::post( 'style' ) ),
-			'tag_ids' => 'tags' === $mode ? array_map( 'absint', (array) self::post( 'tag_ids', array() ) ) : array(),
+			'subject'     => self::post( 'subject' ),
+			'body'        => self::post( 'body' ),
+			'style'       => sanitize_key( self::post( 'style' ) ),
+			'tag_ids'     => 'tags' === $mode ? array_map( 'absint', (array) self::post( 'tag_ids', array() ) ) : array(),
+			'contact_ids' => 'contacts' === $mode ? array_map( 'absint', (array) self::post( 'contact_ids', array() ) ) : array(),
 		);
 		$result = AWDCM_Campaigns::save_draft( $data, $id );
 		if ( is_wp_error( $result ) ) {
@@ -616,6 +648,10 @@ class AWDCM_Admin {
 
 		if ( 'tags' === $mode && ! $data['tag_ids'] && 'draft' !== $do ) {
 			self::notice( 'You chose "Clients with these tags" but did not tick any tags.', 'warning' );
+			self::redirect( 'awdcm-compose', array( 'campaign' => $id ) );
+		}
+		if ( 'contacts' === $mode && ! array_filter( $data['contact_ids'] ) && 'draft' !== $do ) {
+			self::notice( 'You chose "Specific contacts" but did not select anyone.', 'warning' );
 			self::redirect( 'awdcm-compose', array( 'campaign' => $id ) );
 		}
 

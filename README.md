@@ -6,9 +6,10 @@ Built by [AWD Digital](https://awddigital.ca/). Free version.
 
 ## What it does
 
-- **Contacts** with tags, statuses (active, inactive, unsubscribed, bounced), optional consent fields, CSV import and export
+- **Contacts** with tags, statuses (active, inactive, unsubscribed, bounced), optional consent fields, Excel (.xlsx) or CSV import with downloadable templates, and CSV export
 - **Compose** emails in the WordPress editor, with `{first_name}` personalization (and fallbacks like `{first_name|there}`)
 - **Plain or branded** style per email, with the pros and cons explained in the plugin
+- **Send to everyone, to tagged groups, or to specific contacts** (each person always gets an individual email)
 - **Test sends**, a review step showing exactly who will receive the email, and a CASL confirmation
 - **One email per recipient**, sent gradually (default 20 per minute) through the SMTP2GO API
 - **CASL footer** on every email: business name, mailing address, contact line, reason for receiving and an unsubscribe link
@@ -113,6 +114,11 @@ Each recipient is checked again just before sending, so anyone who unsubscribes 
 - CSV exports guard against spreadsheet formula injection.
 
 ## Changelog
+
+### 1.1.0
+- Send emails to specific contacts: pick people on the New Email screen, use "Send email" on a contact, or select contacts and choose the "Send email" bulk action.
+- Import Excel (.xlsx) files directly, including Google Sheets downloaded as Excel.
+- Downloadable Excel and CSV import templates on the Import screen (`assets/templates/`).
 
 ### 1.0.3
 - The banner button now reads "Contact Us".

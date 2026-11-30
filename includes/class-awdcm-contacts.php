@@ -481,6 +481,44 @@ class AWDCM_Contacts {
 		);
 	}
 
+	/** Recipients chosen one by one. Same return shape as recipients(). */
+	public static function recipients_by_id( array $ids ) {
+		global $wpdb;
+		$ids = array_filter( array_map( 'intval', $ids ) );
+		if ( ! $ids ) {
+			return array(
+				'eligible' => array(),
+				'excluded' => array(),
+			);
+		}
+		$in       = implode( ',', $ids );
+		$rows     = $wpdb->get_results( 'SELECT * FROM ' . self::table() . " WHERE id IN ($in) ORDER BY first_name, email" );
+		$eligible = array();
+		$excluded = array();
+		foreach ( $rows as $c ) {
+			list( $ok, $reason ) = self::eligibility( $c );
+			if ( $ok ) {
+				$eligible[] = $c;
+			} else {
+				$excluded[ $reason ] = ( $excluded[ $reason ] ?? 0 ) + 1;
+			}
+		}
+		$missing = count( $ids ) - count( $rows );
+		if ( $missing > 0 ) {
+			$excluded['missing'] = $missing;
+		}
+		return array(
+			'eligible' => $eligible,
+			'excluded' => $excluded,
+		);
+	}
+
+	/** Every contact, sorted by name, for the contact picker. */
+	public static function all_for_picker() {
+		global $wpdb;
+		return $wpdb->get_results( 'SELECT id, email, first_name, last_name, status, consent_type, consent_date, last_transaction FROM ' . self::table() . " ORDER BY (first_name = ''), first_name, last_name, email" );
+	}
+
 	public static function exclusion_label( $key ) {
 		return self::EXCLUSION_LABELS[ $key ] ?? ucfirst( $key );
 	}

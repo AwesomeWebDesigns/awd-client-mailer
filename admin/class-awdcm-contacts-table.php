@@ -94,6 +94,7 @@ class AWDCM_Contacts_Table extends WP_List_Table {
 
 	protected function get_bulk_actions() {
 		return array(
+			'send_email' => 'Send email',
 			'add_tag'    => 'Add tag',
 			'remove_tag' => 'Remove tag',
 			'inactive'   => 'Mark inactive',
@@ -141,6 +142,7 @@ class AWDCM_Contacts_Table extends WP_List_Table {
 		$name    = AWDCM_Contacts::full_name( $item );
 		$actions = array(
 			'edit'   => '<a href="' . esc_url( $edit ) . '">Edit</a>',
+			'email'  => '<a href="' . esc_url( AWDCM_Admin::url( 'awdcm-compose', array( 'to' => $item->id ) ) ) . '">Send email</a>',
 			'delete' => '<a href="' . esc_url( $delete ) . '" class="awdcm-danger" data-awdcm-confirm="Delete this contact?">Delete</a>',
 		);
 		return '<strong><a class="row-title" href="' . esc_url( $edit ) . '">' . esc_html( '' !== $name ? $name : '(no name)' ) . '</a></strong>' . $this->row_actions( $actions );

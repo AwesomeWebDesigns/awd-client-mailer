@@ -36,6 +36,26 @@ class AWDCM_Campaigns {
 		return array_values( array_filter( array_map( 'intval', explode( ',', (string) $campaign->tag_ids ) ) ) );
 	}
 
+	public static function contact_ids( $campaign ) {
+		return array_values( array_filter( array_map( 'intval', explode( ',', (string) ( $campaign->contact_ids ?? '' ) ) ) ) );
+	}
+
+	/** Who an email goes to: 'contacts', 'tags' or 'all'. */
+	public static function mode( $campaign ) {
+		if ( self::contact_ids( $campaign ) ) {
+			return 'contacts';
+		}
+		return self::tag_ids( $campaign ) ? 'tags' : 'all';
+	}
+
+	/** Recipients for this email (see AWDCM_Contacts::recipients). */
+	public static function recipients( $campaign ) {
+		if ( 'contacts' === self::mode( $campaign ) ) {
+			return AWDCM_Contacts::recipients_by_id( self::contact_ids( $campaign ) );
+		}
+		return AWDCM_Contacts::recipients( self::tag_ids( $campaign ) );
+	}
+
 	public static function all( $paged = 1, $per_page = 30 ) {
 		global $wpdb;
 		$total = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table() );
@@ -56,13 +76,18 @@ class AWDCM_Campaigns {
 	 */
 	public static function save_draft( array $data, $id = 0 ) {
 		global $wpdb;
-		$tag_ids = array_filter( array_map( 'intval', (array) ( $data['tag_ids'] ?? array() ) ) );
-		$row     = array(
+		$tag_ids     = array_filter( array_map( 'intval', (array) ( $data['tag_ids'] ?? array() ) ) );
+		$contact_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) ( $data['contact_ids'] ?? array() ) ) ) ) );
+		if ( $contact_ids ) {
+			$tag_ids = array();
+		}
+		$row = array(
 			'subject'    => mb_substr( sanitize_text_field( $data['subject'] ?? '' ), 0, 255 ),
 			'body'       => wp_kses_post( $data['body'] ?? '' ),
 			'style'      => ( isset( $data['style'] ) && 'plain' === $data['style'] ) ? 'plain' : 'branded',
-			'tag_ids'    => implode( ',', $tag_ids ),
-			'updated_at' => current_time( 'mysql' ),
+			'tag_ids'     => implode( ',', $tag_ids ),
+			'contact_ids' => implode( ',', $contact_ids ),
+			'updated_at'  => current_time( 'mysql' ),
 		);
 
 		if ( $id ) {
@@ -93,8 +118,9 @@ class AWDCM_Campaigns {
 			array(
 				'subject' => $c->subject,
 				'body'    => $c->body,
-				'style'   => $c->style,
-				'tag_ids' => self::tag_ids( $c ),
+				'style'       => $c->style,
+				'tag_ids'     => self::tag_ids( $c ),
+				'contact_ids' => self::contact_ids( $c ),
 			)
 		);
 	}
@@ -127,7 +153,7 @@ class AWDCM_Campaigns {
 			return new WP_Error( 'setup', 'Finish the setup first: ' . implode( ' ', $issues ) );
 		}
 
-		$r = AWDCM_Contacts::recipients( self::tag_ids( $c ) );
+		$r = self::recipients( $c );
 		if ( ! $r['eligible'] ) {
 			return new WP_Error( 'none', 'There is nobody eligible to receive this email.' );
 		}

@@ -54,13 +54,35 @@ jQuery( function ( $ ) {
 		$( '#awdcm-logo-preview' ).empty();
 	} );
 
-	// Recipients: show tag list only when sending to tags.
-	function toggleTags() {
+	// Recipients: show the tag list or the contact picker for the chosen option.
+	function toggleRecipients() {
 		var mode = $( 'input[name="recipients_mode"]:checked' ).val();
 		$( '#awdcm-tag-list' ).toggle( mode === 'tags' );
+		$( '#awdcm-contact-picker' ).toggle( mode === 'contacts' );
 	}
-	$( 'input[name="recipients_mode"]' ).on( 'change', toggleTags );
-	toggleTags();
+	$( 'input[name="recipients_mode"]' ).on( 'change', toggleRecipients );
+	toggleRecipients();
+
+	// Contact picker: search, count, clear.
+	var $picker = $( '#awdcm-contact-picker' );
+	function pickedCount() {
+		$( '#awdcm-picked-count' ).text( $picker.find( 'input[type="checkbox"]:checked' ).length );
+	}
+	$picker.on( 'change', 'input[type="checkbox"]', pickedCount );
+	$picker.find( '.awdcm-picker-search' ).on( 'input', function () {
+		var q = $( this ).val().toLowerCase().trim();
+		$picker.find( '.awdcm-picker-list label' ).each( function () {
+			var $l = $( this );
+			$l.toggle( ! q || String( $l.data( 'search' ) ).indexOf( q ) !== -1 );
+		} );
+	} );
+	$( '#awdcm-picked-clear' ).on( 'click', function ( e ) {
+		e.preventDefault();
+		$picker.find( 'input[type="checkbox"]:checked' ).prop( 'checked', false );
+		pickedCount();
+	} );
+	// Show picked contacts first.
+	$picker.find( '.awdcm-picker-list input:checked' ).closest( 'label' ).prependTo( $picker.find( '.awdcm-picker-list' ) );
 
 	// Sending progress.
 	var $p = $( '#awdcm-progress' );

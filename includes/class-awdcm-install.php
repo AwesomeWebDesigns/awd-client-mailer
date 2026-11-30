@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class AWDCM_Install {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	public static function activate() {
 		self::create_tables();
@@ -74,6 +74,7 @@ class AWDCM_Install {
 			body longtext NULL,
 			style varchar(20) NOT NULL DEFAULT 'branded',
 			tag_ids varchar(255) NOT NULL DEFAULT '',
+			contact_ids text NULL,
 			status varchar(20) NOT NULL DEFAULT 'draft',
 			total int(11) NOT NULL DEFAULT 0,
 			sent_count int(11) NOT NULL DEFAULT 0,

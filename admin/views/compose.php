@@ -13,7 +13,12 @@ $subject   = $campaign ? $campaign->subject : '';
 $body      = $campaign ? $campaign->body : "<p>Hi {first_name|there},</p>\n<p></p>\n<p>Thanks,<br>" . esc_html( AWDCM_Settings::get( 'from_name' ) ) . '</p>';
 $style     = $campaign ? $campaign->style : AWDCM_Settings::get( 'default_style' );
 $tag_ids   = $campaign ? AWDCM_Campaigns::tag_ids( $campaign ) : array();
-$mode      = $tag_ids ? 'tags' : 'all';
+$picked    = $campaign ? AWDCM_Campaigns::contact_ids( $campaign ) : array();
+if ( ! $campaign && isset( $_GET['to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- only pre-selects contacts.
+	$picked = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['to'] ) ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+}
+$mode      = $picked ? 'contacts' : ( $tag_ids ? 'tags' : 'all' );
+$people    = AWDCM_Contacts::all_for_picker();
 $test_to   = AWDCM_Settings::get( 'test_email' ) ? AWDCM_Settings::get( 'test_email' ) : wp_get_current_user()->user_email;
 $all_count = count( AWDCM_Contacts::recipients()['eligible'] );
 
@@ -61,7 +66,31 @@ AWDCM_Admin::header( $campaign ? 'Edit Email' : 'New Email' );
 						<label><input type="checkbox" name="tag_ids[]" value="<?php echo (int) $t->id; ?>" <?php checked( in_array( (int) $t->id, $tag_ids, true ) ); ?>> <?php echo esc_html( $t->name ); ?> <span class="awdcm-muted">(<?php echo (int) $t->total; ?>)</span></label>
 					<?php endforeach; ?>
 				</div>
-				<p class="description">Unsubscribed, bounced and inactive contacts are always left out.</p>
+				<label class="awdcm-radio"><input type="radio" name="recipients_mode" value="contacts" <?php checked( $mode, 'contacts' ); ?> <?php disabled( ! $people ); ?>> Specific contacts</label>
+				<div id="awdcm-contact-picker" class="awdcm-picker">
+					<input type="search" class="widefat awdcm-picker-search" placeholder="Search by name or email" aria-label="Search contacts">
+					<p class="awdcm-picker-count"><span id="awdcm-picked-count"><?php echo (int) count( $picked ); ?></span> selected <a href="#" id="awdcm-picked-clear">Clear</a></p>
+					<div class="awdcm-picker-list">
+						<?php
+						foreach ( $people as $p ) :
+							list( $ok, $reason ) = AWDCM_Contacts::eligibility( $p );
+							$label               = AWDCM_Contacts::full_name( $p );
+							$is_picked           = in_array( (int) $p->id, $picked, true );
+							?>
+							<label class="<?php echo $ok ? '' : 'awdcm-picker-off'; ?>" data-search="<?php echo esc_attr( strtolower( $label . ' ' . $p->email ) ); ?>">
+								<input type="checkbox" name="contact_ids[]" value="<?php echo (int) $p->id; ?>" <?php checked( $is_picked ); ?> <?php disabled( ! $ok && ! $is_picked ); ?>>
+								<span class="awdcm-picker-name"><?php echo esc_html( '' !== $label ? $label : $p->email ); ?></span>
+								<?php if ( '' !== $label ) : ?>
+									<span class="awdcm-muted"><?php echo esc_html( $p->email ); ?></span>
+								<?php endif; ?>
+								<?php if ( ! $ok ) : ?>
+									<span class="awdcm-warn"><?php echo esc_html( AWDCM_Contacts::STATUSES[ $reason ] ?? 'Consent expired' ); ?></span>
+								<?php endif; ?>
+							</label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+				<p class="description">Each person always gets their own individual email. Unsubscribed, bounced and inactive contacts are always left out.</p>
 			</div>
 
 			<div class="awdcm-card">

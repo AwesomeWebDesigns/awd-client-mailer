@@ -11,7 +11,8 @@ defined( 'ABSPATH' ) || exit;
 $s         = AWDCM_Settings::all();
 $tag_ids   = AWDCM_Campaigns::tag_ids( $campaign );
 $tag_names = array_intersect_key( AWDCM_Contacts::tag_names_by_id(), array_flip( $tag_ids ) );
-$r         = AWDCM_Contacts::recipients( $tag_ids );
+$r         = AWDCM_Campaigns::recipients( $campaign );
+$mode      = AWDCM_Campaigns::mode( $campaign );
 $count     = count( $r['eligible'] );
 $sample    = $count ? $r['eligible'][0] : AWDCM_Renderer::sample_contact();
 $preview   = AWDCM_Renderer::render( $campaign, $sample );
@@ -28,7 +29,15 @@ AWDCM_Admin::header( 'Review & Send' );
 			<tr><th>From</th><td><?php echo esc_html( AWDCM_SMTP2GO::address( $s['from_email'], $s['from_name'] ) ); ?></td></tr>
 			<tr><th>Replies go to</th><td><?php echo esc_html( is_email( $s['reply_to'] ) ? $s['reply_to'] : $s['from_email'] ); ?></td></tr>
 			<tr><th>Style</th><td><?php echo esc_html( 'plain' === $campaign->style ? 'Plain' : 'Branded' ); ?></td></tr>
-			<tr><th>Send to</th><td><?php echo esc_html( $tag_names ? 'Clients tagged: ' . implode( ', ', $tag_names ) : 'All active clients' ); ?></td></tr>
+			<tr><th>Send to</th><td>
+				<?php
+				if ( 'contacts' === $mode ) {
+					echo esc_html( 'Selected contacts' );
+				} else {
+					echo esc_html( $tag_names ? 'Clients tagged: ' . implode( ', ', $tag_names ) : 'All active clients' );
+				}
+				?>
+			</td></tr>
 			<tr><th>Recipients</th><td><strong><?php echo (int) $count; ?></strong></td></tr>
 		</table>
 

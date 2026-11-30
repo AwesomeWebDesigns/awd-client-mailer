@@ -49,7 +49,12 @@ AWDCM_Admin::header( 'Emails', array( 'New Email' => AWDCM_Admin::url( 'awdcm-co
 			<td>
 				<?php
 				if ( $is_draft ) {
-					echo esc_html( $tags ? 'Tags: ' . implode( ', ', $tags ) : 'All clients' );
+					$picked_n = count( AWDCM_Campaigns::contact_ids( $c ) );
+					if ( $picked_n ) {
+						echo esc_html( sprintf( '%d selected contact%s', $picked_n, 1 === $picked_n ? '' : 's' ) );
+					} else {
+						echo esc_html( $tags ? 'Tags: ' . implode( ', ', $tags ) : 'All clients' );
+					}
 				} else {
 					echo (int) $c->total;
 				}

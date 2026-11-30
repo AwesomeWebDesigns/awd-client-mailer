@@ -121,6 +121,7 @@ AWDCM_Admin::contacts_tabs( $is_new ? 'new' : 'edit' );
 			list( $ok, $reason ) = AWDCM_Contacts::eligibility( $c );
 			if ( $ok ) {
 				echo '<p class="awdcm-ok">Yes.</p>';
+				echo '<p><a class="button" href="' . esc_url( AWDCM_Admin::url( 'awdcm-compose', array( 'to' => $c->id ) ) ) . '">Send an email to ' . esc_html( '' !== $c->first_name ? $c->first_name : 'this contact' ) . '</a></p>';
 				$expiry = $tracking ? AWDCM_Contacts::implied_expiry( $c ) : null;
 				if ( $expiry ) {
 					echo '<p class="awdcm-muted">Implied consent is valid until ' . esc_html( $expiry ) . '.</p>';

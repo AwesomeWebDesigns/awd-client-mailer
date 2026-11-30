@@ -70,3 +70,10 @@
 .awdcm .awdcm-copy-row input { flex: 1; }
 .awdcm .awdcm-card h3 { margin: 20px 0 6px; }
 .awdcm .awdcm-steps li { margin-bottom: 8px; }
+.awdcm .awdcm-picker { margin: 6px 0 8px 22px; }
+.awdcm .awdcm-picker-count { margin: 6px 0; font-size: 12px; color: #646970; }
+.awdcm .awdcm-picker-list { max-height: 280px; overflow: auto; border: 1px solid #e1e6ef; border-radius: 8px; padding: 4px 8px; background: #fff; }
+.awdcm .awdcm-picker-list label { display: block; padding: 5px 0; border-bottom: 1px solid #f0f0f1; line-height: 1.35; }
+.awdcm .awdcm-picker-list label:last-child { border-bottom: 0; }
+.awdcm .awdcm-picker-list .awdcm-muted, .awdcm .awdcm-picker-list .awdcm-warn { display: block; margin-left: 24px; font-size: 12px; font-weight: 400; }
+.awdcm .awdcm-picker-off { opacity: .6; }

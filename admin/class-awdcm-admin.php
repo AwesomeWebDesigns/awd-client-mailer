@@ -658,10 +658,9 @@ class AWDCM_Admin {
 		if ( 'test' === $do ) {
 			$to = sanitize_email( self::post( 'test_to' ) );
 			if ( ! is_email( $to ) ) {
-				self::notice( 'Enter a valid email address for the test.', 'error' );
+				self::notice( 'Type the email address you want to send the test to, in the "Test it first" box.', 'error' );
 				self::redirect( 'awdcm-compose', array( 'campaign' => $id ) );
 			}
-			AWDCM_Settings::update( array( 'test_email' => $to ) );
 			$campaign = AWDCM_Campaigns::get( $id );
 			$sample   = AWDCM_Renderer::sample_contact();
 			$msg      = AWDCM_Renderer::render( $campaign, $sample );

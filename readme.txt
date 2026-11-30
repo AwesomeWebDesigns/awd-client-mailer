@@ -4,7 +4,7 @@ Tags: email, smtp2go, casl, clients, newsletter
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Looking to add more features? Contact AWD Digital at https://awddigital.ca/
 3. Follow the deliverability checklist at the bottom of the Settings page.
 
 == Changelog ==
+
+= 1.1.1 =
+* The "Test it first" box now starts empty instead of suggesting an address.
 
 = 1.1.0 =
 * Send emails to specific contacts: pick people on the New Email screen, use "Send email" on a contact, or select contacts and choose the "Send email" bulk action.

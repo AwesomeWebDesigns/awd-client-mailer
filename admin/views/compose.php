@@ -19,7 +19,6 @@ if ( ! $campaign && isset( $_GET['to'] ) ) { // phpcs:ignore WordPress.Security.
 }
 $mode      = $picked ? 'contacts' : ( $tag_ids ? 'tags' : 'all' );
 $people    = AWDCM_Contacts::all_for_picker();
-$test_to   = AWDCM_Settings::get( 'test_email' ) ? AWDCM_Settings::get( 'test_email' ) : wp_get_current_user()->user_email;
 $all_count = count( AWDCM_Contacts::recipients()['eligible'] );
 
 AWDCM_Admin::header( $campaign ? 'Edit Email' : 'New Email' );
@@ -102,8 +101,9 @@ AWDCM_Admin::header( $campaign ? 'Edit Email' : 'New Email' );
 
 			<div class="awdcm-card">
 				<h3>Test it first</h3>
-				<label for="awdcm-test-to" class="screen-reader-text">Send a test to</label>
-				<input type="email" id="awdcm-test-to" name="test_to" class="widefat" value="<?php echo esc_attr( $test_to ); ?>">
+				<label for="awdcm-test-to">Send a test to</label>
+				<input type="email" id="awdcm-test-to" name="test_to" class="widefat" value="" placeholder="you@example.com" autocomplete="off">
+				<p class="description">Enter the address you want to check the email with.</p>
 				<p><button type="submit" name="do" value="test" class="button">Send test email</button></p>
 			</div>
 

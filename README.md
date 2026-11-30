@@ -115,6 +115,9 @@ Each recipient is checked again just before sending, so anyone who unsubscribes 
 
 ## Changelog
 
+### 1.1.1
+- The "Test it first" box now starts empty instead of suggesting an address.
+
 ### 1.1.0
 - Send emails to specific contacts: pick people on the New Email screen, use "Send email" on a contact, or select contacts and choose the "Send email" bulk action.
 - Import Excel (.xlsx) files directly, including Google Sheets downloaded as Excel.

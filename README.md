@@ -29,14 +29,14 @@ Built by [AWD Digital](https://awddigital.ca/). Free version.
 1. Upload and activate the plugin.
 2. In SMTP2GO, verify the sending domain (Sending > Verified Senders) and add the CNAME records to DNS.
 3. Create an API key in SMTP2GO (Sending > API Keys) with permission to send email.
-4. Go to **Client Mailer > Settings** and fill in:
+4. Go to **AWD Digital > Client Mailer > Settings** and fill in:
    - API key (or define `AWDCM_SMTP2GO_API_KEY` in `wp-config.php`, recommended)
    - From name, from email (on the verified domain) and reply-to (the client's normal inbox)
    - Business name and mailing address (required by CASL)
    - Logo and brand colour for branded emails
 5. Set up the SMTP2GO webhook (the Settings page has the same steps, with a copy button for the address):
    - In SMTP2GO, go to **Settings > Webhooks > Add Webhook**.
-   - **URL:** the webhook address from Client Mailer > Settings.
+   - **URL:** the webhook address from AWD Digital > Client Mailer > Settings.
    - **Authorization header:** None. **Custom headers:** empty. **Output type:** JSON. **Custom rate limit:** off.
    - **Users:** all users if the account only sends for this site; otherwise only this site's API key (or use a subaccount per site).
    - **Events:** Bounce, Spam, Unsubscribe and optionally Reject. Leave processed, delivered, open and click unticked.
@@ -44,7 +44,7 @@ Built by [AWD Digital](https://awddigital.ca/). Free version.
    - **Save changes**, then check Contacts to confirm no real client was changed by the test events.
    - In **Settings > Sending Options**, turn **off** SMTP2GO's unsubscribe footer (the plugin adds its own) and, ideally, open and click tracking.
 6. Check DNS: one SPF record covering all senders, DMARC (start with `p=none`), and DKIM in Microsoft 365 if the client uses Outlook.
-7. Import contacts (Client Mailer > Contacts > Import), send a test to [mail-tester.com](https://www.mail-tester.com/), then send.
+7. Import contacts (AWD Digital > Client Mailer > Contacts > Import), send a test to [mail-tester.com](https://www.mail-tester.com/), then send.
 
 ## Updates
 

@@ -15,6 +15,8 @@ class AWDCM_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( AWDCM_FILE ), array( __CLASS__, 'action_links' ) );
+		add_filter( 'parent_file', array( __CLASS__, 'menu_parent' ) );
+		add_filter( 'submenu_file', array( __CLASS__, 'menu_current' ) );
 
 		$actions = array( 'save_contact', 'delete_contact', 'import', 'export', 'save_tag', 'delete_tag', 'save_campaign', 'send_campaign', 'campaign_action', 'save_settings' );
 		foreach ( $actions as $a ) {
@@ -23,13 +25,42 @@ class AWDCM_Admin {
 	}
 
 	public static function menu() {
-		add_menu_page( 'Client Mailer', 'Client Mailer', AWDCM_CAP, 'awdcm-emails', array( __CLASS__, 'page_emails' ), 'dashicons-email-alt', 26 );
-		add_submenu_page( 'awdcm-emails', 'Emails', 'All Emails', AWDCM_CAP, 'awdcm-emails', array( __CLASS__, 'page_emails' ) );
-		$compose  = add_submenu_page( 'awdcm-emails', 'New Email', 'New Email', AWDCM_CAP, 'awdcm-compose', array( __CLASS__, 'page_compose' ) );
-		$contacts = add_submenu_page( 'awdcm-emails', 'Contacts', 'Contacts', AWDCM_CAP, 'awdcm-contacts', array( __CLASS__, 'page_contacts' ) );
-		add_submenu_page( 'awdcm-emails', 'Client Mailer Settings', 'Settings', AWDCM_CAP, 'awdcm-settings', array( __CLASS__, 'page_settings' ) );
+		// One "Client Mailer" item in the AWD Digital menu; the other screens are reached from the tabs at the top of each page.
+		add_submenu_page( AWD_DIGITAL_MENU, 'Emails', 'Client Mailer', AWDCM_CAP, 'awdcm-emails', array( __CLASS__, 'page_emails' ) );
+		$compose  = add_submenu_page( 'options.php', 'New Email', 'New Email', AWDCM_CAP, 'awdcm-compose', array( __CLASS__, 'page_compose' ) );
+		$contacts = add_submenu_page( 'options.php', 'Contacts', 'Contacts', AWDCM_CAP, 'awdcm-contacts', array( __CLASS__, 'page_contacts' ) );
+		add_submenu_page( 'options.php', 'Client Mailer Settings', 'Settings', AWDCM_CAP, 'awdcm-settings', array( __CLASS__, 'page_settings' ) );
 		add_action( 'load-' . $contacts, array( __CLASS__, 'contacts_bulk' ) );
 		add_action( 'load-' . $compose, array( __CLASS__, 'compose_load' ) );
+	}
+
+	/** Keep AWD Digital > Client Mailer highlighted on every Client Mailer screen. */
+	private static function is_screen() {
+		return 0 === strpos( self::get( 'page' ), 'awdcm-' );
+	}
+
+	public static function menu_parent( $parent ) {
+		return self::is_screen() ? AWD_DIGITAL_MENU : $parent;
+	}
+
+	public static function menu_current( $file ) {
+		return self::is_screen() ? 'awdcm-emails' : $file;
+	}
+
+	/** Tabs linking the Client Mailer screens. */
+	private static function screen_tabs() {
+		$current = self::get( 'page' );
+		$tabs    = array(
+			'awdcm-emails'   => 'All Emails',
+			'awdcm-compose'  => 'New Email',
+			'awdcm-contacts' => 'Contacts',
+			'awdcm-settings' => 'Settings',
+		);
+		echo '<nav class="nav-tab-wrapper awdcm-screens">';
+		foreach ( $tabs as $page => $label ) {
+			printf( '<a href="%s" class="nav-tab %s">%s</a>', esc_url( self::url( $page ) ), $current === $page ? 'nav-tab-active' : '', esc_html( $label ) );
+		}
+		echo '</nav>';
 	}
 
 	public static function assets( $hook ) {
@@ -115,6 +146,7 @@ class AWDCM_Admin {
 			echo ' <a href="' . esc_url( $href ) . '" class="page-title-action">' . esc_html( $label ) . '</a>';
 		}
 		echo '<hr class="wp-header-end">';
+		self::screen_tabs();
 		self::upgrade_banner();
 		self::render_notices();
 

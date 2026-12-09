@@ -4,7 +4,7 @@ Tags: email, smtp2go, casl, clients, newsletter
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,10 +27,13 @@ Looking to add more features? Contact AWD Digital at https://awddigital.ca/
 == Installation ==
 
 1. Upload the plugin zip in Plugins > Add New > Upload Plugin, then activate it.
-2. Go to Client Mailer > Settings and add your SMTP2GO API key, sender details and business address.
+2. Go to AWD Digital > Client Mailer > Settings and add your SMTP2GO API key, sender details and business address.
 3. Follow the deliverability checklist at the bottom of the Settings page.
 
 == Changelog ==
+
+= 1.2.0 =
+* Client Mailer now sits in the AWD Digital menu, below AWD Theme in the admin sidebar, with tabs to move between All Emails, New Email, Contacts and Settings. Page addresses are unchanged.
 
 = 1.1.1 =
 * The "Test it first" box now starts empty instead of suggesting an address.

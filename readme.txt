@@ -4,7 +4,7 @@ Tags: email, smtp2go, casl, clients, newsletter
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ Looking to add more features? Contact AWD Digital at https://awddigital.ca/
 3. Follow the deliverability checklist at the bottom of the Settings page.
 
 == Changelog ==
+
+= 1.2.1 =
+* The AWD Digital menu is hidden when the current user cannot open any page in it, and the Overview no longer names plugins that are hidden from that user.
 
 = 1.2.0 =
 * Client Mailer now sits in the AWD Digital menu, below AWD Theme in the admin sidebar, with tabs to move between All Emails, New Email, Contacts and Settings. Page addresses are unchanged.
